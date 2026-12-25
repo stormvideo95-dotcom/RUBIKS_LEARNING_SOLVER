@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5455d4">
+<title>StormCube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#5455d4; --on-primary:#ffffff; --primary-container:#e3e0ff; --on-primary-container:#0c0a5e; --primary-dark:#0c0a5e;
+    --secondary-container:#e2e0f9; --on-secondary-container:#191a2c;
+    --tertiary:#984061; --tertiary-container:#ffd9e2; --on-tertiary-container:#3e041d;
+    --bg:#fbf8ff; --surface:#ffffff; --surface-1:#f5f2fc; --surface-2:#eeedf6; --surface-3:#e8e6f1;
+    --text:#1b1b21; --text-2:#47464f; --text-3:#78767f;
+    --border:#c9c5d0; --success:#1f6e43; --success-bg:#a6f2c6; --on-success:#00210f;
+    --warn:#7a5900; --warn-bg:#ffdf9c; --danger:#ba1a1a;
+    --wht:#ffffff; --yel:#ffd23f; --grn:#2ecc71; --blu:#3b82f6; --red:#e74c3c; --org:#ff8c1a;
+    --radius:16px; --radius-sm:12px; --radius-xl:28px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --ease:cubic-bezier(0.2,0,0,1); --ease-dec:cubic-bezier(0.05,0.7,0.1,1);
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --primary:#c3c0ff; --on-primary:#1b1a8f; --primary-container:#3c3bab; --on-primary-container:#e3e0ff; --primary-dark:#c3c0ff;
+    --secondary-container:#444559; --on-secondary-container:#e1e0f9;
+    --tertiary:#ffb0cc; --tertiary-container:#7b2950; --on-tertiary-container:#ffd8e7;
+    --bg:#121318; --surface:#1e1f25; --surface-1:#1a1b21; --surface-2:#26272e; --surface-3:#303139;
+    --text:#e4e1e9; --text-2:#c8c5d0; --text-3:#928f99;
+    --border:#47464f; --success:#5fdd9d; --success-bg:#2b4b3a; --on-success:#9ff7c4;
+    --warn:#f4c14b; --warn-bg:#4a3a12; --danger:#ffb4ab;
+  }}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    background:var(--bg); color:var(--text);
+    display:flex; justify-content:center; overscroll-behavior:none;
+  }
+  #app{width:100%;max-width:480px;background:var(--bg);min-height:100%;position:relative;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;padding:20px 18px 110px;animation:fade .25s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.02em}
+  h2{font-size:19px;font-weight:600;margin:22px 0 10px}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px}
+  p{line-height:1.55;color:var(--text-2);margin:0 0 10px}
+  .muted{color:var(--text-3);font-size:13px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .card+.card{margin-top:12px}
+  .row{display:flex;align-items:center;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;
+    font-size:15px;font-weight:600;font-family:inherit;padding:13px 18px;border-radius:14px;
+    background:var(--primary);color:var(--on-primary);width:100%;transition:transform .08s,background .15s}
+  .btn:active{transform:scale(.97)}
+  .btn.sec{background:var(--surface-2);color:var(--text)}
+  .btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--border)}
+  .btn.sm{width:auto;padding:9px 14px;font-size:13px;border-radius:11px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2)}
+  .pill.warn{background:#fcefda;color:#9a5e08}
+  .pill.ok{background:var(--success-bg);color:#0f6e56}
+
+  /* top bar */
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .logo{display:grid;grid-template-columns:repeat(3,9px);grid-template-rows:repeat(3,9px);gap:1.5px}
+  .logo span{border-radius:2px}
+
+  /* streak hero */
+  .hero{background:linear-gradient(135deg,var(--primary),#7a6be6);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden}
+  .hero .big{font-size:40px;font-weight:800;line-height:1}
+  .hero .lbl{opacity:.85;font-size:13px;font-weight:500}
+
+  /* day list */
+  .day{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;transition:transform .08s}
+  .day:active{transform:scale(.985)}
+  .day.locked{opacity:.55}
+  .day .n{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--surface-2);color:var(--text-2)}
+  .day.done .n{background:var(--success);color:#fff}
+  .day.current .n{background:var(--primary);color:#fff}
+  .day .t{font-weight:600;font-size:15px}
+  .day .s{font-size:12.5px;color:var(--text-3)}
+  .chev{margin-left:auto;color:var(--text-3)}
+
+  /* cube viewport */
+  #cubeWrap{width:100%;height:280px;border-radius:var(--radius);background:radial-gradient(circle at 50% 35%,#fbfbfe,#ececf4);border:1px solid var(--border);touch-action:none;position:relative;overflow:hidden}
+  #cubeWrap canvas{display:block}
+  .cubebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .movekey{display:flex;gap:6px;flex-wrap:wrap}
+  .mk{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer}
+  .mk:active{background:var(--surface-2)}
+
+  .algo{background:var(--surface-2);border-radius:14px;padding:12px;margin:10px 0}
+  .algo .seq{font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--primary-dark);word-spacing:3px}
+  .algo .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+
+  /* lesson */
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--text-2);font-size:15px;font-weight:600;padding:4px 0;cursor:pointer;font-family:inherit}
+  .step{display:flex;gap:12px;margin:0 0 14px}
+  .step .dot{width:24px;height:24px;flex:none;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* timer */
+  .timer{font-variant-numeric:tabular-nums;font-size:64px;font-weight:800;text-align:center;letter-spacing:-.02em;margin:10px 0}
+  .timer.run{color:var(--success)}
+  .scramble{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:700;text-align:center;word-spacing:4px;line-height:1.7;color:var(--primary-dark)}
+  .taparea{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);padding:26px 16px;text-align:center;cursor:pointer;user-select:none}
+  .taparea:active{background:var(--surface-2)}
+
+  /* camera */
+  #cam{width:100%;border-radius:var(--radius);background:#000;display:none}
+
+  /* bottom nav */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+    display:flex;background:var(--surface);border-top:1px solid var(--border);
+    padding:8px 0 calc(8px + var(--safe-b));z-index:50}
+  .nav button{flex:1;background:none;border:none;font-family:inherit;color:var(--text-3);font-size:11px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px}
+  .nav button.active{color:var(--primary)}
+  .nav svg{width:24px;height:24px}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b1b1f;color:#fff;
+    padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.3s;z-index:100;pointer-events:none;max-width:90%}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .soon{display:inline-block;font-size:11px;font-weight:700;background:#fcefda;color:#9a5e08;padding:3px 8px;border-radius:999px;margin-left:8px}
+  .scangrid{position:absolute;inset:0;margin:auto;width:66%;aspect-ratio:1;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+  .scangrid div{border:2px solid rgba(255,255,255,.85);margin:3px;border-radius:5px}
+  .swatch{display:grid;grid-template-columns:repeat(3,42px);gap:6px;justify-content:center;margin:12px auto 0}
+  .swatch button{width:42px;height:42px;border:2px solid var(--border);border-radius:9px;cursor:pointer;padding:0}
+  #scanCubeWrap{width:100%;height:240px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#fbfbfe,#ececf4);border:1px solid var(--border);touch-action:none;overflow:hidden}
+  .bubble{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45}
+  .bubble.u{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:5px}
+  .bubble.a{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:5px}
+  .chip{font-size:12px;padding:7px 11px;border-radius:999px;background:var(--surface-2);border:none;cursor:pointer;font-family:inherit;color:var(--text-2)}
+
+  /* ---- Material 3 Expressive polish ---- */
+  body{font-family:'Roboto Flex','Google Sans',Roboto,system-ui,sans-serif}
+  h1{font-size:28px;font-weight:500;line-height:36px;letter-spacing:0}
+  h2{font-size:22px;font-weight:500}
+  h3{font-size:16px;font-weight:500}
+  .logo{padding:7px;background:var(--surface-2);border-radius:13px;gap:2px}
+  .card{background:var(--surface-2);border:none;border-radius:var(--radius)}
+  .btn{border-radius:999px;font-weight:500;letter-spacing:.01em;transition:transform .12s var(--ease),background .2s}
+  .btn:active{transform:scale(.96)}
+  .btn.sec{background:var(--secondary-container);color:var(--on-secondary-container)}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--primary)}
+  .btn.show{background:var(--primary);color:var(--on-primary);width:100%;margin-top:12px;padding:14px;font-size:15px}
+  .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+  .pill.ok{background:var(--success-bg);color:var(--success)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .hero{background:var(--primary);color:var(--on-primary);border-radius:var(--radius-xl)}
+  .hero .lbl{opacity:.92}
+  .hero .big{font-size:46px;font-weight:600;line-height:1}
+  #startToday{background:var(--on-primary) !important;color:var(--primary) !important;border-radius:999px;font-weight:600}
+  .day{background:var(--surface-2);border:none;border-radius:var(--radius)}
+  .day .n{font-weight:600;background:var(--surface-3);color:var(--text-2)}
+  .day.current .n{background:var(--primary);color:var(--on-primary)}
+  .day.done .n{background:var(--success);color:var(--on-success)}
+  .algo{background:var(--surface-1);border-radius:var(--radius)}
+  .algo .seq{color:var(--primary-dark)}
+  .taparea{background:var(--surface-1);border:2px dashed var(--border);border-radius:var(--radius)}
+  .timer.run{color:var(--tertiary)}
+  .back{color:var(--text-2)}
+  .step .dot{background:var(--primary);color:var(--on-primary)}
+  .mk{background:var(--surface-1);border:1px solid var(--border);color:var(--text)}
+  .optnote{margin-top:10px;background:var(--surface-1);border-radius:12px;padding:10px 12px}
+  .optnote summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--text-2);list-style:none}
+  .optnote summary::-webkit-details-marker{display:none}
+  .bubble.a{background:var(--surface-3);border:none}
+  .bubble.u{background:var(--primary);color:var(--on-primary)}
+  .soon{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+  .nav{background:var(--surface-2);border-top:none;justify-content:space-around}
+  .nav button{color:var(--text-2)}
+  .nav .lbl{font-size:12px;font-weight:500;margin-top:2px}
+  .nav button.active{color:var(--primary)}
+  .nav .ms{font-size:24px;line-height:1;padding:3px 18px;border-radius:999px;transition:background .25s var(--ease)}
+  .nav button.active .ms{background:var(--secondary-container);color:var(--on-secondary-container);font-variation-settings:'FILL' 1,'wght' 500,'opsz' 24}
+  .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;letter-spacing:normal;white-space:nowrap;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+  .screen.active{animation:fade .32s var(--ease-dec)}
+  @media (prefers-reduced-motion: reduce){.screen.active{animation:none}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME / LEREN -->
+  <section class="screen active" id="s-home">
+    <div class="topbar">
+      <div class="logo" id="logo"></div>
+      <div><h1 style="margin:0">StormCube</h1></div>
+    </div>
+    <p class="muted" style="margin-top:0">Leer in 7 dagen een echte 3x3x3 oplossen — kijk naar SHOW en doe de move na. Geen notatie nodig.</p>
+
+    <div class="hero">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="lbl">Jouw streak</div>
+          <div class="big"><span id="streakNum">0</span> 🔥</div>
+        </div>
+        <div style="text-align:right">
+          <div class="lbl">Vandaag</div>
+          <div style="font-size:22px;font-weight:800">Dag <span id="todayNum">1</span>/7</div>
+        </div>
+      </div>
+      <button class="btn" id="startToday" style="background:#fff;color:var(--primary);margin-top:16px">
+        ▶ Start 15 min — <span id="startLabel">Dag 1</span>
+      </button>
+    </div>
+
+    <h2>Het leerpad</h2>
+    <div id="dayList"></div>
+  </section>
+
+  <!-- LESSON -->
+  <section class="screen" id="s-lesson">
+    <button class="back" onclick="go('home')">‹ Terug</button>
+    <h1 id="lsTitle" style="margin-top:8px"></h1>
+    <p id="lsIntro"></p>
+
+    <div id="cubeHost">
+      <div id="cubeWrap"></div>
+      <div class="cubebar">
+        <div class="movekey" id="moveKeys"></div>
+        <button class="btn sec sm" id="btnSolved">↺ Opgelost</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Sleep om te draaien · druk op SHOW en doe de move na.</p>
+      <details class="optnote">
+        <summary>Notatie &amp; kruis — alleen als je wilt</summary>
+        <p class="muted" style="margin:8px 0 0">Je hoeft dit niet te leren: druk gewoon op <b>SHOW</b> en doe na wat je ziet. Toch nieuwsgierig? R=rechts, L=links, U=boven, D=onder, F=voor, B=achter. Eén letter = met de klok mee; met ' = tegen de klok in; 2 = halve slag. De witte kruis is je startpunt: 4 witte randen rond het witte midden.</p>
+      </details>
+    </div>
+
+    <div id="lsBody"></div>
+
+    <button class="btn" id="btnDone" style="margin-top:18px">✓ Klaar voor vandaag</button>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="screen" id="s-practice">
+    <h1>Oefenen</h1>
+    <p class="muted" style="margin-top:0">Word sneller: timer, scrambles en algoritme-drills.</p>
+
+    <div class="card">
+      <h3>Speedcube timer</h3>
+      <div class="timer" id="timerDisp">0.00</div>
+      <div class="row" style="justify-content:center;gap:22px;margin-bottom:10px">
+        <div style="text-align:center"><div class="muted">Beste 🏆</div><div style="font-size:18px;font-weight:800" id="pbDisp">—</div></div>
+        <div style="text-align:center"><div class="muted">Laatste</div><div style="font-size:18px;font-weight:800" id="lastDisp">—</div></div>
+        <div style="text-align:center"><div class="muted">Solves</div><div style="font-size:18px;font-weight:800" id="cntDisp">0</div></div>
+      </div>
+      <div class="taparea" id="tapTimer">Tik om te <b id="tapWord">starten</b><div class="muted" style="margin-top:4px">(of spatie op de pc)</div></div>
+      <button class="btn ghost sm" id="btnClearTimes" style="margin-top:10px">Tijden wissen</button>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Scramble</h3>
+        <button class="btn ghost sm" id="btnScramble">Nieuwe</button>
+      </div>
+      <div class="scramble" id="scrambleDisp" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Algoritme-drills</h3>
+      <p class="muted" style="margin-top:0">De moves die je uit je hoofd wilt kennen.</p>
+      <div id="drillList"></div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <h3 style="margin:0 0 4px">Pro-pad <span class="soon">binnenkort</span></h3>
+      <p class="muted" style="margin:0">Snellere methodes (F2L / CFOP), look-ahead en PB-tracking.</p>
+    </div>
+  </section>
+
+  <!-- SCAN -->
+  <section class="screen" id="s-scan">
+    <h1>Scan je kubus <span class="soon">AR</span></h1>
+    <p class="muted" style="margin-top:0">Zit je vast? Scan je kubus zoals hij nu is — ik reken de oplossing uit en loods je er zet voor zet doorheen. Houd elke kant in het vak en tik Vastleggen. Klopt een kleur niet? Tik erop om te wisselen.</p>
+    <div class="card">
+      <div style="position:relative">
+        <video id="cam" playsinline muted style="width:100%;border-radius:14px;background:#000;display:block"></video>
+        <div id="grid" class="scangrid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <div><b id="faceName">Witte kant</b><div class="muted" id="faceHint">wit naar de camera</div></div>
+        <div class="pill" id="faceProg">0/6</div>
+      </div>
+      <div id="swatch" class="swatch"></div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn sec" id="btnCamStart">Camera aan</button>
+        <button class="btn" id="btnCapture">Vastleggen</button>
+      </div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn ghost sm" id="btnRescan">Opnieuw</button>
+        <button class="btn sm" id="btnNext" style="display:none;width:auto">Volgende ›</button>
+        <button class="btn sm" id="btnBuild" style="display:none;width:auto">Bouw &amp; los op ›</button>
+      </div>
+    </div>
+    <div class="card" id="solveCard" style="display:none">
+      <h3>Jouw kubus → oplossing</h3>
+      <div id="scanCubeWrap"></div>
+      <div id="solveSeq" style="font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--primary-dark);word-spacing:3px;margin:12px 0;line-height:1.7"></div>
+      <div class="row" style="gap:8px">
+        <button class="btn sec sm" id="btnPlaySolve" style="width:auto">▶ Speel alles</button>
+        <button class="btn sm" id="btnSolveStep" style="width:auto">Volgende zet ›</button>
+        <span class="pill" id="solveStepLbl">zet 0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COACH -->
+  <section class="screen" id="s-coach">
+    <h1>Coach 🤖</h1>
+    <p class="muted" style="margin-top:0">Vraag me alles over de kubus — ik help je verder.</p>
+    <div id="chat" style="display:flex;flex-direction:column;gap:10px;margin:14px 0;min-height:120px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="chatChips"></div>
+    <div class="row" style="gap:8px">
+      <input id="chatIn" placeholder="bv. hoe doe ik de tweede laag?" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;font-size:15px;background:var(--surface)">
+      <button class="btn sm" id="chatSend" style="width:auto">Stuur</button>
+    </div>
+  </section>
+
+  <!-- HOW-TO -->
+  <section class="screen" id="s-howto">
+    <h1>How-to's 🎩</h1>
+    <p class="muted" style="margin-top:0">Coole patronen, stap voor stap. Kies er een en druk op "Volgende zet".</p>
+    <div id="patternList"></div>
+    <div class="card" id="patternPlayer" style="display:none">
+      <button class="back" id="htBack">‹ Alle patronen</button>
+      <h2 id="htTitle" style="margin-top:6px"></h2>
+      <p class="muted" id="htDesc"></p>
+      <div id="htCubeWrap" style="width:100%;height:240px;border-radius:14px;background:var(--surface-1);touch-action:none;overflow:hidden"></div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <div class="pill" id="htStep">stap 0</div>
+        <div id="htMove" style="font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:18px;color:var(--primary-dark)"></div>
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn sec" id="htReset">Opnieuw</button>
+        <button class="btn" id="htNext">Volgende zet ›</button>
+      </div>
+      <button class="btn ghost sm" id="htAll" style="margin-top:8px">Speel alles af</button>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <button data-s="home" class="active"><span class="ms">school</span><span class="lbl">Leren</span></button>
+    <button data-s="howto"><span class="ms">auto_awesome</span><span class="lbl">How-to</span></button>
+    <button data-s="practice"><span class="ms">timer</span><span class="lbl">Oefenen</span></button>
+    <button data-s="scan"><span class="ms">center_focus_strong</span><span class="lbl">Scan</span></button>
+    <button data-s="coach"><span class="ms">smart_toy</span><span class="lbl">Coach</span></button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.1/lib/cube.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.1/lib/solve.js"></script>
+<script>
+/* ---------- tiny helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function store(){try{return JSON.parse(localStorage.getItem('stormcube')||'{}')}catch(e){return {}}}
+function save(o){try{localStorage.setItem('stormcube',JSON.stringify(o))}catch(e){}}
+/* NumberTicker — count-up animation (vanilla port of the Magic UI component) */
+function ticker(el,to,dur=900){
+  to=Number(to)||0;
+  const from=Number(el.getAttribute('data-v'))||0;
+  el.setAttribute('data-v',to);
+  if(from===to){el.textContent=to;return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return;}
+  const t0=performance.now();
+  (function f(now){
+    const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e);
+    if(p<1)requestAnimationFrame(f); else el.textContent=to;
+  })(performance.now());
+}
+
+/* logo */
+(function(){const cs=['--red','--org','--blu','--yel','--grn','--red','--blu','--red','--org'];
+ $('#logo').innerHTML=cs.map(c=>`<span style="background:var(${c})"></span>`).join('');})();
+
+/* ---------- course data ---------- */
+const COURSE=[
+ {t:"Eerste laag — witte hoeken",
+  intro:"Je kruis heb je al. Nu de 4 witte hoeken, dan is je eerste laag klaar. Kijk naar SHOW en doe het na.",
+  body:[
+    {h:"Zet de hoek onder zijn plek",p:"Zoek een hoek met wit in de onderste laag en draai hem <i>onder</i> de plek waar hij hoort (tussen zijn twee kleuren)."},
+    {h:"SHOW en doe na",p:"Herhaal tot de hoek goed boven staat (soms 1x, soms 3x). Je hoeft de letters niet te lezen — druk op SHOW."}
+  ],
+  algos:[{name:"Hoek plaatsen",seq:"R' D' R D"}]},
+ {t:"Tweede laag",
+  intro:"De middelste randen op hun plek. Vaak de eerste écht nieuwe stap.",
+  body:[
+    {h:"Rand zonder geel",p:"Draai de kubus met wit naar <i>onder</i>. Zoek boven een rand zonder geel en lijn hem uit met zijn midden."},
+    {h:"Naar rechts of links?",p:"Moet de rand naar rechts → eerste SHOW. Naar links → tweede SHOW."}
+  ],
+  algos:[{name:"Naar rechts",seq:"U R U' R' U' F' U F"},{name:"Naar links",seq:"U' L' U L U F U' F'"}]},
+ {t:"Geel kruis",
+  intro:"Maak boven een geel plusteken.",
+  body:[
+    {h:"Herhaal tot kruis",p:"Kijk naar het gele patroon boven (punt, haakje of lijn) en druk SHOW tot je een kruis hebt."}
+  ],
+  algos:[{name:"Geel kruis",seq:"F R U R' U' F'"}]},
+ {t:"Gele kant af",
+  intro:"Nu de hele bovenkant geel.",
+  body:[
+    {h:"Hoeken geel maken",p:"Draai een nog-niet-gele hoek rechtsboven, druk SHOW, en herhaal tot hij geel is; dan U naar de volgende hoek. Draai tussendoor alleen boven (U)."}
+  ],
+  algos:[{name:"Hoeken geel",seq:"R U R' U R U2 R'"}]},
+ {t:"Laatste laag → volledige solve",
+  intro:"Alles op zijn plek. Hierna heb je de kubus opgelost! 🎉",
+  body:[
+    {h:"Hoeken goed zetten",p:"Druk SHOW tot alle 4 de hoeken op hun juiste plek staan (kleuren mogen nog draaien)."},
+    {h:"Randen goed zetten",p:"Laatste SHOW — wissel de randen tot alles klopt."},
+    {h:"Klaar!",p:"Zit dit? Dan is je kubus volledig opgelost. Ga naar <b>Oefenen</b> om sneller te worden."}
+  ],
+  algos:[{name:"Hoeken wisselen",seq:"U R U' L' U R' U' L"},{name:"Randen wisselen",seq:"F2 U L R' F2 L' R U F2"}]},
+ {t:"Hele solve zonder spieken",
+  intro:"Je kent alle stappen — nu zonder hulp. Doe hele solves en klok jezelf.",
+  body:[
+    {h:"Los 'm 5x op",p:"Scramble je echte kubus en los hem 5 keer helemaal op. Kijk zo min mogelijk naar SHOW."},
+    {h:"Klok jezelf",p:"Ga naar <b>Oefenen</b>, maak een scramble en tim je solve. Elke keer iets sneller."},
+    {h:"Spiekbriefje",p:"Hieronder al je algoritmes met SHOW om in te slijpen."}
+  ],
+  algos:[{name:"Hoek (laag 1)",seq:"R' D' R D"},{name:"Tweede laag rechts",seq:"U R U' R' U' F' U F"},{name:"Geel kruis",seq:"F R U R' U' F'"},{name:"Gele hoeken",seq:"R U R' U R U2 R'"},{name:"Hoeken wisselen",seq:"U R U' L' U R' U' L"}]},
+ {t:"Sneller worden",
+  intro:"Nu goed worden. Vloeiend draaien en je tijd omlaag. 🏎️",
+  body:[
+    {h:"Vingertricks",p:"Draai met je vingers i.p.v. je hele hand — duw bv. U met je wijsvinger. Veel soepeler."},
+    {h:"Kijk vooruit",p:"Terwijl je een stap doet, zoek alvast waar het volgende stuk zit. Niet stoppen tussen stappen."},
+    {h:"Versla je record",p:"Doe 12 solves in <b>Oefenen</b> en breek je beste tijd. Dat is je graadmeter."}
+  ],
+  algos:[{name:"Tweede laag links",seq:"U' L' U L U F U' F'"},{name:"Randen wisselen",seq:"F2 U L R' F2 L' R U F2"}]},
+];
+
+/* ---------- 3D cube ---------- */
+const C3D=(function(){
+ let scene,camera,renderer,cubies=[],host,W=10,H=10,started=false;
+ let az=-0.6,pol=0.9,drag=false,px,py,anim=null;
+ const SP=1.0,SZ=0.93;
+ const COL={U:0xffffff,D:0xffd23f,F:0x2ecc71,B:0x3b82f6,R:0xe74c3c,L:0xff8c1a,X:0x202024};
+ const MOVES={U:{ax:'y',c:1,d:-1},D:{ax:'y',c:-1,d:1},R:{ax:'x',c:1,d:-1},L:{ax:'x',c:-1,d:1},F:{ax:'z',c:1,d:-1},B:{ax:'z',c:-1,d:1}};
+ let queue=[],busy=false;
+ function mat(c){return new THREE.MeshBasicMaterial({color:c});}
+ function idxFor(f,x,y,z){switch(f){case'U':return (z+1)*3+(x+1);case'D':return (1-z)*3+(x+1);case'F':return (1-y)*3+(x+1);case'B':return (1-y)*3+(1-x);case'R':return (1-y)*3+(1-z);case'L':return (1-y)*3+(z+1);}}
+ function buildWith(getc){
+   cubies.forEach(c=>scene.remove(c)); cubies=[];
+   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+     const mats=[mat(x===1?getc('R',x,y,z):COL.X),mat(x===-1?getc('L',x,y,z):COL.X),mat(y===1?getc('U',x,y,z):COL.X),mat(y===-1?getc('D',x,y,z):COL.X),mat(z===1?getc('F',x,y,z):COL.X),mat(z===-1?getc('B',x,y,z):COL.X)];
+     const cubie=new THREE.Mesh(new THREE.BoxGeometry(SZ,SZ,SZ),mats);
+     cubie.position.set(x*SP,y*SP,z*SP);
+     cubie.add(new THREE.LineSegments(new THREE.EdgesGeometry(cubie.geometry),new THREE.LineBasicMaterial({color:0x111115})));
+     scene.add(cubie); cubies.push(cubie);
+   }
+ }
+ function build(){buildWith(f=>COL[f]);}
+ function buildScan(faces){buildWith((f,x,y,z)=>faces[f][idxFor(f,x,y,z)]);}
+ function placeCam(){const r=6.2;camera.position.set(r*Math.sin(pol)*Math.sin(az),r*Math.cos(pol),r*Math.sin(pol)*Math.cos(az));camera.lookAt(0,0,0);}
+ function init(el){
+   scene=new THREE.Scene();
+   camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+   const cv=renderer.domElement; cv.style.display='block'; cv.style.touchAction='none';
+   cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
+   cv.addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-px)*0.01;pol-=(e.clientY-py)*0.01;pol=Math.max(0.25,Math.min(Math.PI-0.25,pol));px=e.clientX;py=e.clientY;placeCam();});
+   cv.addEventListener('pointerup',()=>drag=false); cv.addEventListener('pointercancel',()=>drag=false);
+   build(); placeCam(); mount(el); started=true; loop();
+ }
+ function mount(el){host=el;el.appendChild(renderer.domElement);resize();}
+ function resize(){if(!host)return;W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H);}
+ function loop(){requestAnimationFrame(loop);step();if(renderer&&scene&&camera)renderer.render(scene,camera);}
+ function startMove(tok){
+   const prime=tok.includes("'"),base=tok[0],dbl=tok.includes('2');
+   if(dbl){queue.unshift(base,base);busy=false;return;}
+   const m=MOVES[base]; if(!m){busy=false;return;}
+   const pivot=new THREE.Group(); scene.add(pivot);
+   const sel=cubies.filter(c=>Math.round(c.position[m.ax]/SP)===m.c);
+   sel.forEach(c=>pivot.attach(c));
+   anim={pivot,ax:m.ax,sel,target:m.d*(prime?-1:1)*Math.PI/2,dur:260,t0:performance.now()};
+ }
+ function step(){
+   if(!anim){if(!busy&&queue.length){busy=true;const t=queue.shift();if(t)startMove(t);else busy=false;}return;}
+   const p=Math.min(1,(performance.now()-anim.t0)/anim.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   anim.pivot.rotation[anim.ax]=anim.target*e;
+   if(p>=1){
+     anim.sel.forEach(c=>{scene.attach(c);c.position.x=Math.round(c.position.x/SP)*SP;c.position.y=Math.round(c.position.y/SP)*SP;c.position.z=Math.round(c.position.z/SP)*SP;});
+     scene.remove(anim.pivot); anim=null; busy=false;
+     if(queue.length){busy=true;const t=queue.shift();if(t)startMove(t);}
+   }
+ }
+ function play(seq){seq.trim().split(/\s+/).forEach(t=>t&&queue.push(t));}
+ function reset(){queue=[];anim=null;busy=false;az=-0.6;pol=0.9;build();placeCam();}
+ return {init,mount,resize,play,reset,buildScan,doMove:t=>queue.push(t),ready:()=>started};
+})();
+
+/* ---------- navigation ---------- */
+let cubeReady=false;
+function go(s){
+  $$('.screen').forEach(x=>x.classList.remove('active'));
+  $('#s-'+s).classList.add('active');
+  $$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
+  window.scrollTo(0,0);
+}
+$$('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.s)));
+
+/* ---------- state / streak ---------- */
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function dayDiff(a,b){return Math.round((new Date(b)-new Date(a))/864e5);}
+function state(){
+  const s=store();
+  if(!('day' in s)){s.day=1;s.streak=0;s.last=null;s.done=[];save(s);}
+  return s;
+}
+function renderHome(){
+  const s=state();
+  ticker($('#streakNum'),s.streak);
+  ticker($('#todayNum'),s.day);
+  $('#startLabel').textContent='Dag '+s.day;
+  const list=$('#dayList'); list.innerHTML='';
+  COURSE.forEach((c,i)=>{
+    const n=i+1; const done=s.done.includes(n); const cur=n===s.day&&!done; const locked=n>s.day;
+    const el=document.createElement('div');
+    el.className='day'+(done?' done':'')+(cur?' current':'')+(locked?' locked':'');
+    el.innerHTML=`<div class="n">${done?'✓':n}</div>
+      <div><div class="t">${c.t}</div><div class="s">${done?'Afgerond':cur?'Vandaag · 15 min':locked?'Nog op slot':'15 min'}</div></div>
+      <div class="chev">›</div>`;
+    el.addEventListener('click',()=>{if(locked){toast('Maak eerst dag '+s.day+' af 🙂');return;}openLesson(i);});
+    list.appendChild(el);
+  });
+}
+$('#startToday').addEventListener('click',()=>openLesson(state().day-1));
+
+/* ---------- lesson ---------- */
+let curLesson=0;
+function openLesson(i){
+  curLesson=i; const c=COURSE[i];
+  $('#lsTitle').textContent='Dag '+(i+1)+' — '+c.t;
+  $('#lsIntro').textContent=c.intro;
+  let html='';
+  c.body.forEach((b,k)=>{ html+=`<div class="step"><div class="dot">${k+1}</div><div><h3>${b.h}</h3><p>${b.p}</p></div></div>`; });
+  c.algos.forEach(a=>{
+    html+=`<div class="algo"><div class="top"><b>${a.name}</b></div><div class="seq">${a.seq}</div><button class="btn show" onclick="C3D.play('${a.seq}')">▶ SHOW — laat de move zien</button></div>`;
+  });
+  $('#lsBody').innerHTML=html;
+  const done=state().done.includes(i+1);
+  $('#btnDone').textContent=done?'✓ Al afgerond — nog eens oefenen':'✓ Klaar voor vandaag';
+  go('lesson');
+  if(!C3D.ready()){C3D.init($('#cubeWrap'));} else {C3D.mount($('#cubeWrap'));C3D.reset();}
+}
+/* move keys */
+(function(){const keys=['R',"R'",'U',"U'",'F',"F'",'L',"L'",'D',"D'",'B',"B'"];
+ $('#moveKeys').innerHTML=keys.map(k=>`<button class="mk" data-m="${k}">${k}</button>`).join('');
+ $('#moveKeys').addEventListener('click',e=>{const b=e.target.closest('.mk');if(b)C3D.doMove(b.dataset.m);});})();
+$('#btnSolved').addEventListener('click',()=>C3D.reset());
+
+$('#btnDone').addEventListener('click',()=>{
+  const s=state(); const n=curLesson+1;
+  if(!s.done.includes(n)){
+    s.done.push(n);
+    // streak
+    const t=todayStr();
+    if(s.last===t){} else if(s.last && dayDiff(s.last,t)===1){s.streak+=1;} else {s.streak=Math.max(1,s.last?1:1);}
+    s.last=t;
+    if(s.day===n && s.day<7)s.day=n+1;
+    save(s);
+    toast(n===7?'🎉 7 dagen klaar — je kent het goed!':n===5?'💪 Dag 5 klaar — je kunt nu oplossen!':'Top! Dag '+n+' afgerond 🔥');
+  } else { toast('Mooi, extra oefenen telt altijd 💪'); }
+  renderHome(); go('home');
+});
+
+/* ---------- practice ---------- */
+// timer
+let tRun=false,t0=0,tRaf;
+function fmt(ms){return (ms/1000).toFixed(2);}
+function tick(){if(!tRun)return;$('#timerDisp').textContent=fmt(performance.now()-t0);tRaf=requestAnimationFrame(tick);}
+function toggleTimer(){
+  if(!tRun){tRun=true;t0=performance.now();$('#timerDisp').classList.add('run');$('#tapWord').textContent='stoppen';tick();}
+  else{tRun=false;const ms=performance.now()-t0;$('#timerDisp').textContent=fmt(ms);$('#timerDisp').classList.remove('run');$('#tapWord').textContent='starten';recordSolve(ms);}
+}
+function recordSolve(ms){
+  const s=state(); if(!s.times)s.times=[];
+  const sec=Math.round(ms)/1000; const prev=s.times.length?Math.min(...s.times):Infinity;
+  s.times.push(+sec.toFixed(2)); save(s); renderTimes();
+  if(sec<prev) toast('🏆 Nieuw record: '+sec.toFixed(2)+'s');
+}
+function renderTimes(){
+  const s=state(); const t=s.times||[];
+  $('#cntDisp').textContent=t.length;
+  $('#lastDisp').textContent=t.length?t[t.length-1].toFixed(2):'—';
+  $('#pbDisp').textContent=t.length?Math.min(...t).toFixed(2):'—';
+}
+$('#btnClearTimes').addEventListener('click',()=>{const s=state();s.times=[];save(s);renderTimes();toast('Tijden gewist');});
+$('#tapTimer').addEventListener('click',toggleTimer);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#s-practice').classList.contains('active')){e.preventDefault();toggleTimer();}});
+// scramble
+function scramble(){
+  const faces=['U','D','L','R','F','B'],sfx=['',"'",'2'];let out=[],last='';
+  for(let i=0;i<20;i++){let f;do{f=faces[Math.floor(Math.random()*6)];}while(f===last);last=f;out.push(f+sfx[Math.floor(Math.random()*3)]);}
+  $('#scrambleDisp').textContent=out.join(' ');
+}
+$('#btnScramble').addEventListener('click',scramble);
+// drills
+(function(){
+  const drills=[["Hoek (laag 1)","R' D' R D"],["Tweede laag rechts","U R U' R' U' F' U F"],["Geel kruis","F R U R' U' F'"],["Gele hoeken","R U R' U R U2 R'"],["Hoeken wisselen","U R U' L' U R' U' L"]];
+  $('#drillList').innerHTML=drills.map(d=>`<div class="algo"><div class="top"><b>${d[0]}</b></div><div class="seq">${d[1]}</div></div>`).join('');
+})();
+
+/* ---------- SCAN (AR real) ---------- */
+const SCAN_ORDER=[
+ ['U','Witte kant','wit naar de camera'],
+ ['R','Rode kant','rood naar de camera'],
+ ['F','Groene kant','groen naar de camera'],
+ ['D','Gele kant','geel naar de camera'],
+ ['L','Oranje kant','oranje naar de camera'],
+ ['B','Blauwe kant','blauw naar de camera']];
+const PAL=[['W',0xffffff],['Y',0xffd23f],['R',0xe74c3c],['O',0xff8c1a],['G',0x2ecc71],['B',0x3b82f6]];
+let scanIdx=0, scanned={}, camStream=null, scanCubeReady=false;
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return{h,s:mx?d/mx:0,v:mx};}
+function classify(r,g,b){const {h,s,v}=rgb2hsv(r,g,b);
+  if(v<0.22)return PAL[5]; if(s<0.28)return PAL[0];
+  if(h<18||h>=330)return PAL[2]; if(h<40)return PAL[3]; if(h<70)return PAL[1]; if(h<170)return PAL[4]; return PAL[5];}
+function startCam(){const v=$('#cam'); if(camStream){toast('Camera staat al aan');return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}})
+   .then(st=>{camStream=st;v.srcObject=st;return v.play();})
+   .then(()=>$('#btnCamStart').textContent='Camera ✓')
+   .catch(()=>toast('Camera niet beschikbaar hier'));}
+function sampleFace(){const v=$('#cam'),cw=v.videoWidth,ch=v.videoHeight; if(!cw){toast('Zet eerst de camera aan');return null;}
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const ctx=cv.getContext('2d');ctx.drawImage(v,0,0);
+  const side=Math.min(cw,ch)*0.66,ox=(cw-side)/2,oy=(ch-side)/2,cell=side/3,out=[];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const sx=ox+cell*(c+0.5),sy=oy+cell*(r+0.5);
+    const d=ctx.getImageData(sx-6,sy-6,12,12).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++;}
+    out.push(classify(R/n,G/n,B/n));}
+  return out;}
+function faceUI(){const o=SCAN_ORDER[scanIdx];$('#faceName').textContent=o[1];$('#faceHint').textContent=o[2];$('#faceProg').textContent=Object.keys(scanned).length+'/6';}
+function renderSwatch(){const arr=scanned[SCAN_ORDER[scanIdx][0]],el=$('#swatch');el.innerHTML='';if(!arr)return;
+  arr.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c[1].toString(16).padStart(6,'0');
+    b.addEventListener('click',()=>{const k=PAL.findIndex(p=>p[0]===arr[i][0]);arr[i]=PAL[(k+1)%6];renderSwatch();});el.appendChild(b);});}
+$('#btnCamStart').addEventListener('click',startCam);
+$('#btnCapture').addEventListener('click',()=>{const out=sampleFace();if(!out)return;
+  scanned[SCAN_ORDER[scanIdx][0]]=out;renderSwatch();faceUI();
+  if(Object.keys(scanned).length>=6){$('#btnBuild').style.display='';$('#btnNext').style.display='none';}
+  else $('#btnNext').style.display='';});
+$('#btnNext').addEventListener('click',()=>{for(let i=0;i<6;i++){if(!scanned[SCAN_ORDER[i][0]]){scanIdx=i;break;}}$('#swatch').innerHTML='';$('#btnNext').style.display='none';faceUI();});
+$('#btnRescan').addEventListener('click',()=>{scanned={};scanIdx=0;$('#swatch').innerHTML='';$('#solveCard').style.display='none';$('#btnBuild').style.display='none';$('#btnNext').style.display='none';faceUI();});
+$('#btnBuild').addEventListener('click',()=>{
+  if(!C3D.ready())C3D.init($('#scanCubeWrap')); else C3D.mount($('#scanCubeWrap'));
+  scanCubeReady=true;
+  const faces={};SCAN_ORDER.forEach(o=>faces[o[0]]=scanned[o[0]].map(s=>s[1]));
+  C3D.buildScan(faces);C3D.resize();
+  $('#solveCard').style.display='block';$('#solveCard').scrollIntoView({behavior:'smooth'});
+  let fs='';const letter={};SCAN_ORDER.forEach(o=>{letter[scanned[o[0]][4][0]]=o[0];});
+  try{
+    ['U','R','F','D','L','B'].forEach(f=>{for(let i=0;i<9;i++){const L=letter[scanned[f][i][0]];if(!L)throw 0;fs+=L;}});
+    if(!window.Cube)throw 1;
+    window.Cube.initSolver();
+    const sol=window.Cube.fromString(fs).solve();
+    $('#solveSeq').textContent=(sol&&sol.trim())?sol:'Al opgelost! 🎉';window._sol=sol||'';solStep=0;$('#solveStepLbl').textContent='zet 0';
+  }catch(e){$('#solveSeq').textContent='Kon niet automatisch oplossen — check of elke kleur 9x voorkomt en tik verkeerde vakjes aan om ze te wisselen, probeer dan opnieuw.';window._sol='';solStep=0;$('#solveStepLbl').textContent='zet 0';}
+});
+let solStep=0;
+function solToks(){return (window._sol||'').trim()?window._sol.trim().split(/\s+/):[];}
+$('#btnPlaySolve').addEventListener('click',()=>{const t=solToks();if(!t.length){toast('Geen oplossing');return;}C3D.mount($('#scanCubeWrap'));C3D.play(window._sol);solStep=t.length;$('#solveStepLbl').textContent='klaar';});
+$('#btnSolveStep').addEventListener('click',()=>{const t=solToks();if(!t.length){toast('Eerst scannen & oplossen');return;}if(solStep>=t.length){toast('Klaar — opgelost 🎉');return;}C3D.mount($('#scanCubeWrap'));C3D.play(t[solStep]);solStep++;$('#solveStepLbl').textContent='zet '+solStep+'/'+t.length+' · '+t[solStep-1];});
+faceUI();
+
+/* ---------- COACH (ingebouwde AI) ---------- */
+const KB=[
+ {k:['notatie','letter','betekent','r u f','welke draai','hoe draai'],a:'R=rechts, L=links, U=boven, D=onder, F=voor, B=achter. Eén letter = kwartslag met de klok mee; met \u2019 erachter (R\u2019) = tegen de klok in; een 2 (U2) = halve slag.'},
+ {k:['kruis','witte kruis','beginnen','start','dag 1'],a:'Begin met de witte kruis: leg de 4 witte randen rond het witte midden, met hun zijkleur passend bij het buurmidden.'},
+ {k:['hoek','eerste laag','witte hoek','dag 2'],a:'Eerste laag: zet een witte hoek onder zijn plek en herhaal R\u2019 D\u2019 R D tot hij goed staat.'},
+ {k:['tweede laag','middelste','midden','dag 3'],a:'Tweede laag — rand naar rechts: U R U\u2019 R\u2019 U\u2019 F\u2019 U F. Naar links: U\u2019 L\u2019 U L U F U\u2019 F\u2019.'},
+ {k:['geel kruis','dag 4','gele kant','geel'],a:'Geel kruis: F R U R\u2019 U\u2019 F\u2019 (herhaal). Daarna gele hoeken: R U R\u2019 U R U2 R\u2019.'},
+ {k:['laatste laag','dag 5','oplossen','einde','hoeken wisselen','randen'],a:'Laatste laag: hoeken op hun plek met U R U\u2019 L\u2019 U R\u2019 U\u2019 L, dan randen met F2 U L R\u2019 F2 L\u2019 R U F2.'},
+ {k:['sneller','speed','snel','tijd','record','pro','dag 7','vingertrick','fingertrick'],a:'Sneller worden: gebruik vingertricks (duw met je vingers i.p.v. je hele hand), kijk vooruit naar de volgende stap, en jaag in Oefenen op je beste tijd.'},
+ {k:['scan','camera','ar','foto'],a:'Ga naar Scan, zet de camera aan en leg elke kant vast. Klopt een kleur niet, tik erop om te wisselen; daarna lost StormCube \u2019m voor je op.'},
+ {k:['vast','lukt niet','help','snap','moeilijk'],a:'Geen stress! Zeg welke stap je doet — witte kruis, eerste laag, tweede laag, geel kruis of laatste laag — dan geef ik je precies de juiste move.'}];
+function coachAnswer(q){q=q.toLowerCase();let best=null,sc=0;KB.forEach(e=>{const s=e.k.reduce((a,k)=>a+(q.includes(k)?1:0),0);if(s>sc){sc=s;best=e;}});return sc?best.a:'Goeie vraag! Ik ken vooral de 3x3x3 beginnersmethode. Vraag bv. "tweede laag", "geel kruis", "sneller worden" of "ik zit vast".';}
+function addBubble(cls,txt){const d=document.createElement('div');d.className='bubble '+cls;d.textContent=txt;$('#chat').appendChild(d);d.scrollIntoView({block:'nearest'});}
+function ask(q){if(!q.trim())return;addBubble('u',q);const a=coachAnswer(q);setTimeout(()=>addBubble('a',a),160);$('#chatIn').value='';}
+$('#chatSend').addEventListener('click',()=>ask($('#chatIn').value));
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('#chatIn').value);});
+(function(){const chips=['Notatie uitleg','Tweede laag','Geel kruis','Laatste laag','Sneller worden'];
+ $('#chatChips').innerHTML=chips.map(c=>`<button class="chip">${c}</button>`).join('');
+ $('#chatChips').addEventListener('click',e=>{if(e.target.classList.contains('chip'))ask(e.target.textContent);});})();
+addBubble('a','Hoi Storm! Vraag me iets over de kubus — bv. "hoe doe ik de tweede laag?"');
+
+/* ---------- HOW-TO patronen ---------- */
+const PATTERNS=[
+ {n:'Bloem (daisy)',technique:true,d:'De makkelijke start voor je kruis: geel midden boven, 4 witte randen eromheen als bloemblaadjes.',steps:['Draai de gele kant naar boven','Zoek een witte rand en breng hem met F (of F\u2019) naar het gele vlak','Draai U zodat er een lege plek klaarstaat voor de volgende','Herhaal tot je 4 witte blaadjes rond geel hebt','Daarna draai je elk blaadje naar beneden \u2192 je witte kruis is klaar!']},
+ {n:'Schaakbord',d:'Elk vlak wordt een dambordpatroon.',moves:"U2 D2 F2 B2 L2 R2"},
+ {n:'Zes stippen',d:'E\u00e9n gekleurde stip in het midden van elk vlak.',moves:"U D' R L' F B' U D'"},
+ {n:'Kubus in kubus',d:'Het lijkt alsof er een kleine kubus in de hoek zit.',moves:"F L F U' R U F2 L2 U' L' B D' B' L2 U"},
+ {n:'Kubus in kubus in kubus',d:'Drie kubussen in elkaar \u2014 echte showstopper.',moves:"U' L' U' F' R2 B' R F U B2 U B' L U' F U R F'"}
+];
+let htMoves=[],htIdx=0;
+function mountHt(){if(!C3D.ready())C3D.init($('#htCubeWrap'));else C3D.mount($('#htCubeWrap'));}
+function renderPatterns(){const el=$('#patternList');el.innerHTML='';PATTERNS.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='day';d.style.cursor='pointer';
+  d.innerHTML='<div class="n"><span class="ms" style="font-size:20px">'+(p.technique?'local_florist':'widgets')+'</span></div><div><div class="t">'+p.n+'</div><div class="s">'+(p.technique?'techniek':p.moves.split(/\s+/).length+' zetten')+'</div></div><div class="chev">\u203a</div>';
+  d.addEventListener('click',()=>openPattern(i));el.appendChild(d);});}
+function openPattern(i){const p=PATTERNS[i];$('#patternList').style.display='none';$('#patternPlayer').style.display='';
+  $('#htTitle').textContent=p.n;mountHt();C3D.reset();C3D.resize();
+  if(p.technique){htMoves=[];$('#htMove').textContent='';$('#htStep').textContent='techniek';
+    $('#htDesc').innerHTML=p.d+'<br><br>'+p.steps.map((s,k)=>(k+1)+'. '+s).join('<br>');
+    $('#htNext').style.display='none';$('#htAll').style.display='none';
+  }else{htMoves=p.moves.split(/\s+/);htIdx=0;$('#htDesc').textContent=p.d;$('#htMove').textContent='';
+    $('#htStep').textContent='stap 0/'+htMoves.length;$('#htNext').style.display='';$('#htAll').style.display='';$('#htAll').dataset.m=p.moves;}}
+$('#htBack').addEventListener('click',()=>{$('#patternPlayer').style.display='none';$('#patternList').style.display='';});
+$('#htNext').addEventListener('click',()=>{if(htIdx>=htMoves.length){toast('Patroon klaar \u2728');return;}mountHt();C3D.play(htMoves[htIdx]);htIdx++;$('#htStep').textContent='stap '+htIdx+'/'+htMoves.length;$('#htMove').textContent=htMoves[htIdx-1];});
+$('#htReset').addEventListener('click',()=>{mountHt();C3D.reset();htIdx=0;$('#htStep').textContent='stap 0/'+htMoves.length;$('#htMove').textContent='';});
+$('#htAll').addEventListener('click',()=>{mountHt();C3D.reset();setTimeout(()=>C3D.play($('#htAll').dataset.m),300);htIdx=htMoves.length;$('#htStep').textContent='klaar';$('#htMove').textContent='';});
+
+/* ---------- boot ---------- */
+renderHome(); scramble(); renderTimes(); renderPatterns();
+addEventListener('resize',()=>{if(C3D.ready())C3D.resize();});
+</script>
+</body>
+</html>

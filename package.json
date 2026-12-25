@@ -1,0 +1,13 @@
+{
+  "name": "stormcube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StormCube — leer in 7 dagen een echte 3x3x3 kubus oplossen",
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}
